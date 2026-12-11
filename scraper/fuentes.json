@@ -1,0 +1,36 @@
+{
+  "tarjetas": [
+    {"id": "rappicard", "nombre": "RappiCard", "tipo": "Crédito", "red": "Visa"},
+    {"id": "rappicuenta", "nombre": "RappiCuenta", "tipo": "Débito", "red": "Visa"},
+    {"id": "plata", "nombre": "Plata", "tipo": "Débito", "red": ""},
+    {"id": "nu-c", "nombre": "Nu", "tipo": "Crédito", "red": "Mastercard"},
+    {"id": "nu-d", "nombre": "Nu", "tipo": "Débito", "red": "Mastercard"},
+    {"id": "daviplata", "nombre": "Daviplata", "tipo": "Débito", "red": "Mastercard"},
+    {"id": "global66", "nombre": "Global66", "tipo": "Débito", "red": "Mastercard"},
+    {"id": "littio", "nombre": "Littio", "tipo": "Débito", "red": "Mastercard"},
+    {"id": "uala", "nombre": "Ualá", "tipo": "Débito", "red": "Mastercard"},
+    {"id": "lulo", "nombre": "Lulo", "tipo": "Débito", "red": "Mastercard"},
+    {"id": "bancouno", "nombre": "Banco Uno", "tipo": "Débito", "red": ""},
+    {"id": "nequi", "nombre": "Nequi", "tipo": "Débito", "red": "Visa"},
+    {"id": "bancolombia", "nombre": "Bancolombia", "tipo": "Débito", "red": ""},
+    {"id": "falabella", "nombre": "Banco Falabella", "tipo": "Débito", "red": ""},
+    {"id": "mercadopago", "nombre": "Mercado Pago", "tipo": "Débito", "red": ""}
+  ],
+  "fuentes": [
+    {"id": "rappicard", "buscar": "RappiCard tarjeta de crédito RappiPay Colombia cashback beneficios", "aplica": ["rappicard"], "urls": []},
+    {"id": "rappicuenta", "buscar": "RappiCuenta tarjeta débito RappiPay Colombia cashback", "aplica": ["rappicuenta"], "urls": []},
+    {"id": "plata", "buscar": "Plata Colombia tarjeta débito cashback categorías", "aplica": ["plata"], "urls": []},
+    {"id": "nu", "buscar": "Nu Colombia tarjeta débito y crédito descuentos aliados Nu Plus cashback", "aplica": ["nu-c", "nu-d"], "urls": []},
+    {"id": "daviplata", "buscar": "Daviplata tarjeta débito descuentos beneficios", "aplica": ["daviplata"], "urls": []},
+    {"id": "global66", "buscar": "Global66 Smart Card Colombia beneficios descuentos cashback", "aplica": ["global66"], "urls": ["https://www.global66.com/co/beneficios/"]},
+    {"id": "littio", "buscar": "Littio tarjeta cashback Colombia", "aplica": ["littio"], "urls": []},
+    {"id": "uala", "buscar": "Ualá Colombia tarjeta débito beneficios descuentos", "aplica": ["uala"], "urls": []},
+    {"id": "lulo", "buscar": "Lulo Bank tarjeta débito cashback restaurantes", "aplica": ["lulo"], "urls": []},
+    {"id": "bancouno", "buscar": "Banco Uno Colombia tarjeta débito beneficios", "aplica": ["bancouno"], "urls": []},
+    {"id": "nequi", "buscar": "Tarjeta Nequi Visa promociones descuentos vigentes", "aplica": ["nequi"], "urls": ["https://www.nequi.com.co/promociones-embebidas/app"]},
+    {"id": "bancolombia", "buscar": "Bancolombia tarjeta débito descuentos promociones vigentes", "aplica": ["bancolombia"], "urls": []},
+    {"id": "falabella", "buscar": "Banco Falabella Colombia tarjeta débito descuentos aliados", "aplica": ["falabella"], "urls": []},
+    {"id": "mercadopago", "buscar": "Mercado Pago Colombia tarjeta débito descuentos cashback", "aplica": ["mercadopago"], "urls": []},
+    {"id": "mastercard", "buscar": "Mastercard Colombia beneficio para tu día a día descuentos tarjetas débito", "aplica": ["nu-c", "nu-d", "daviplata", "global66", "littio", "uala", "lulo"], "urls": []}
+  ]
+}

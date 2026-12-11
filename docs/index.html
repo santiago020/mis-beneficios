@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis beneficios de tarjetas</title>
+<meta name="description" content="App personal que reúne el cashback y los descuentos de las tarjetas débito y crédito colombianas de una persona, ordenados por categoría. Muestra arriba la mejor tarjeta para cada tipo de compra y deja filtrar por tarjeta o categoría. Parece una billetera con chips de tarjetas y una lista de beneficios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de bolsillo, directa, sin adornos
+   IDEA: una billetera abierta: chips de tarjetas arriba, recibos de beneficios abajo
+   PICTURE: el tablero "Mejor tarjeta por categoría" en banda verde, es lo primero que se ve
+   COLOUR+TYPE: blanco, tinta #0b0b10, verde señal #00a862; Space Grotesk + Inter
+   LAYOUT: una columna móvil; el tablero en rejilla que se apila; filtros; lista */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e9f5ee);--mut:light-dark(#5b6168,#9fb3a8);--g:#00a862;--gd:light-dark(#007a47,#3ddc97);--mist:light-dark(#eafaf2,#0e2419);--line:light-dark(#e3e7e5,#1d3a2b);--card:light-dark(#fff,#0b1b13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;margin:0}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}.wrap{max-width:1000px;margin:0 auto}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--g);color:#fff}
+.top h1{font-size:clamp(28px,6vw,44px);line-height:1.05;text-wrap:balance}
+.top p{margin:6px 0 0;opacity:.92}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:14px}
+.best{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin-top:20px}
+.b{background:#fff;color:#0b0b10;border-radius:14px;padding:14px;box-shadow:0 2px 0 rgba(0,0,0,.12);display:grid;gap:2px}
+.b .c{font-size:13px;color:#4a5a51}.b .num{font-size:30px;line-height:1.05;color:#007a47}
+.b .t{font-weight:600}.b .x{font-size:13px;color:#4a5a51}
+.b.none .num{color:#8a948f;font-size:20px}
+</style>
+<header class="band top"><div class="wrap">
+  <h1>¿Con qué tarjeta pago?</h1>
+  <p>La mejor de tus tarjetas para cada tipo de compra.</p>
+  <div class="meta"><span id="upd"></span><span id="cnt"></span></div>
+  <div class="best" id="best"></div>
+</div></header>
+
+<style>
+.flt{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
+.row{display:flex;gap:8px;padding-bottom:4px}
+.row+.row{margin-top:8px}
+.chip{flex:none;font:500 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,input:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.srch{width:100%;font:16px Inter,sans-serif;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:10px}
+</style>
+<nav class="band flt"><div class="wrap">
+  <input class="srch" id="q" type="search" placeholder="Buscar: Starbucks, cine, peajes…" aria-label="Buscar beneficio">
+  <div class="row scroll" id="cats" aria-label="Categorías"></div>
+  <div class="row scroll" id="cards" aria-label="Tarjetas"></div>
+</div></nav>
+
+<style>
+.list{display:grid;gap:10px}
+.it{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.it .num{font-size:24px;color:var(--gd);line-height:1.1;text-align:right}
+.it .k{font-size:12px;color:var(--mut);text-align:right}
+.it h3{font-size:17px;line-height:1.25}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tg{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--mist);color:var(--gd);white-space:nowrap}
+.it p{margin:0;font-size:14px;color:var(--mut)}
+.it a{color:var(--gd);font-size:13px}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+h2{font-size:22px;margin:0 0 12px}
+.nob{margin-top:28px}.nob ul{margin:0;padding-left:18px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:22px}
+</style>
+<main class="band"><div class="wrap">
+  <h2 id="lt">Todos los beneficios</h2>
+  <div class="list" id="list"></div>
+  <section class="nob"><h2>Sin beneficio fijo encontrado</h2><ul id="nob"></ul></section>
+  <p class="note">Las promos cambian seguido y suelen tener topes o cupos. Confirma siempre en la app de cada tarjeta antes de comprar. Se actualiza sola todos los días en la mañana.</p>
+</div></main>
+
+<script>
+fetch('beneficios.json?t='+Date.now()).then(r=>r.json()).then(D=>{
+const T=Object.fromEntries(D.tarjetas.map(t=>[t.id,t]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS=["General","Supermercado","Droguería","Restaurantes y café","Domicilios","Transporte y peajes","Viajes","Cine y entretenimiento","Compras"];
+const nm=id=>T[id]?(T[id].nombre+' '+T[id].tipo.toLowerCase()):id;
+let st={cat:'Todas',card:'todas',q:''};
+try{const s=JSON.parse(localStorage.getItem('benef-st')||'null');if(s)st={...st,...s,q:''}}catch(e){}
+const save=()=>{try{localStorage.setItem('benef-st',JSON.stringify({cat:st.cat,card:st.card}))}catch(e){}};
+const score=b=>b.tipo==='cashback'?b.valor*1.2:b.valor;
+const fmt=b=>b.valor>0?(b.tipo==='descuento'&&b.valor>=50?'hasta '+b.valor+'%':b.valor+'%'):(b.tipo==='puntos'?'Puntos':'Varía');
+
+const [y,m,d]=D.actualizado.split('-').map(Number);
+document.getElementById('upd').textContent='Revisado el '+new Date(y,m-1,d).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'});
+document.getElementById('cnt').textContent=D.beneficios.length+' beneficios · '+D.tarjetas.length+' tarjetas';
+
+document.getElementById('best').innerHTML=CATS.map(c=>{
+  const bs=D.beneficios.filter(b=>b.cat===c&&b.valor>0).sort((a,b)=>score(b)-score(a));
+  if(!bs.length)return `<div class="b none"><span class="c">${esc(c)}</span><span class="num">Sin beneficio</span><span class="x">Usa tu tarjeta de "General"</span></div>`;
+  const b=bs[0];
+  return `<div class="b"><span class="c">${esc(c)}</span><span class="num">${esc(fmt(b))}</span><span class="t">${esc(b.tarjetas.length>2?'Cualquier Mastercard tuya':b.tarjetas.map(nm).join(' o '))}</span><span class="x">${esc(b.titulo)} · ${esc(b.tipo)}</span></div>`;
+}).join('');
+
+const chip=(g,v,l)=>`<button class="chip" data-g="${g}" data-v="${esc(v)}" aria-pressed="${st[g]===v}">${esc(l)}</button>`;
+document.getElementById('cats').innerHTML=chip('cat','Todas','Todas')+CATS.map(c=>chip('cat',c,c)).join('');
+document.getElementById('cards').innerHTML=chip('card','todas','Todas las tarjetas')+D.tarjetas.map(t=>chip('card',t.id,t.nombre+' '+(t.tipo==='Crédito'?'crédito':'débito'))).join('');
+
+function render(){
+  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',String(st[b.dataset.g]===b.dataset.v)));
+  const q=st.q.trim().toLowerCase();
+  const bs=D.beneficios.filter(b=>(st.cat==='Todas'||b.cat===st.cat)&&(st.card==='todas'||b.tarjetas.includes(st.card))&&(!q||(b.titulo+' '+b.cond+' '+b.cat+' '+b.tarjetas.map(nm).join(' ')).toLowerCase().includes(q))).sort((a,b)=>score(b)-score(a));
+  document.getElementById('lt').textContent=(st.cat==='Todas'?'Todos los beneficios':st.cat)+(st.card!=='todas'?' · '+nm(st.card):'');
+  const L=document.getElementById('list');
+  L.innerHTML=bs.length?bs.map(b=>`<article class="it"><div><div class="num">${esc(fmt(b))}</div><div class="k">${esc(b.tipo)}</div></div><div><h3>${esc(b.titulo)}</h3><div class="tags"><span class="tg">${esc(b.cat)}</span>${b.tarjetas.map(id=>`<span class="tg">${esc(nm(id))}</span>`).join('')}</div><p>${esc(b.cond)}${b.vence?' Vence: '+esc(b.vence)+'.':''}</p>${/^https:\/\//.test(b.fuente)?`<a href="${esc(b.fuente)}" target="_blank" rel="noopener">Ver fuente</a>`:''}</div></article>`).join(''):'<div class="empty">No hay beneficios con ese filtro. Prueba otra tarjeta o categoría.</div>';
+}
+const usadas=new Set(D.beneficios.flatMap(b=>b.tarjetas));const sin=D.tarjetas.filter(t=>!usadas.has(t.id));
+document.getElementById('nob').innerHTML=sin.length?sin.map(t=>`<li>${esc(nm(t.id))}</li>`).join(''):'<li>Todas tus tarjetas tienen algún beneficio.</li>';
+document.querySelector('.flt').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st[b.dataset.g]=b.dataset.v;save();render()});
+document.getElementById('q').addEventListener('input',e=>{st.q=e.target.value;render()});
+render();
+}).catch(()=>{document.getElementById('list').innerHTML='<div class="empty">No se pudieron cargar los beneficios. Recarga la página.</div>'});
+</script>
+</body>
+</html>
